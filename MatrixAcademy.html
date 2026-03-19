@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Matrix Academy — Payment Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a0f1e;--navy3:#1a2235;--gold:#f5a623;--teal:#0d9488;
+  --red:#ef4444;--green:#22c55e;--amber:#f59e0b;--slate:#64748b;
+  --sl:#f1f5f9;--white:#fff;--text:#0f172a;--text2:#475569;--border:#e2e8f0;
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+html,body{height:100%;overflow:hidden;font-family:var(--fb);background:#eef2f7;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+/* atoms */
+button{cursor:pointer;border:none;font-family:var(--fb);font-weight:600;transition:opacity .15s,transform .15s;background:none}
+button:hover{opacity:.88;transform:translateY(-1px)}
+button:active{transform:scale(.97)}
+.card{background:var(--white);border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+input,select{font-family:var(--fb);border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;outline:none;background:var(--white);color:var(--text);transition:border-color .15s}
+input{width:100%}
+input:focus{border-color:var(--gold)}
+select{cursor:pointer}
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+/* animations */
+@keyframes sIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 2s infinite}
+/* layout */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:232px;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:10px}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px;animation:sIn .28s ease}
+.bottom-nav{display:none}
+.nav-btn:hover{background:rgba(245,166,35,.1)!important}
+.tbl-wrap{overflow-x:auto}
+/* grids */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.grem{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+/* kpi text */
+.kv{font-family:var(--fd);font-weight:800;font-size:22px;margin-bottom:2px}
+.kl{font-weight:600;font-size:13px;color:var(--text);margin-bottom:2px}
+.ks{font-size:11px;color:var(--slate);line-height:1.35}
+/* table */
+table{width:100%;border-collapse:collapse}
+th{padding:10px 11px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.6px;white-space:nowrap}
+td{padding:10px 11px;font-size:13px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(3px)}
+.modal{background:var(--white);border-radius:18px;padding:26px;width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:sIn .28s ease}
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;animation:sIn .3s ease;z-index:9999;max-width:340px}
+/* hide/show */
+.hide-mob{display:block}
+.show-mob{display:none}
+.s-list,.ov-list,.emp-list{display:none}
+/* bar */
+.bar{background:#f1f5f9;border-radius:5px;height:6px;overflow:hidden;flex:1}
+.bar-fill{height:100%;border-radius:5px;transition:width .6s}
+/* txn card */
+.txn-card{transition:transform .18s,box-shadow .18s}
+@media(hover:hover){.txn-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12)}}
+/* MOBILE */
+@media(max-width:768px){
+  html,body{overflow:auto}
+  .shell{flex-direction:column}
+  .sidebar{display:none!important}
+  .main{height:100dvh}
+  .topbar{padding:0 12px;height:52px}
+  .content{padding:12px 12px 72px}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--navy);border-top:1px solid rgba(255,255,255,.08);height:58px;box-shadow:0 -4px 20px rgba(0,0,0,.3)}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .g2,.g21{grid-template-columns:1fr;gap:10px}
+  .gcards{grid-template-columns:1fr}
+  .hide-mob{display:none!important}
+  .show-mob{display:block!important}
+  .s-list,.ov-list,.emp-list{display:flex;flex-direction:column;gap:9px}
+  .desk-tbl{display:none!important}
+  .modal{border-radius:20px 20px 0 0;width:100%;margin-top:auto;max-height:90vh}
+  .overlay{align-items:flex-end}
+  .kv{font-size:16px}
+  .kl{font-size:11px}
+  .ks{font-size:10px}
+  .card{border-radius:12px}
+  .toast{bottom:70px;right:8px;left:8px;max-width:none}
+}
+@media(min-width:769px) and (max-width:1024px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .g21{grid-template-columns:1fr 1fr}
+  .sidebar{width:200px}
+}
+</style>
+</head>
+<body>
+
+<div class="shell" id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div style="padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10">
+        <div style="width:34px;height:34px;background:linear-gradient(135deg,var(--gold),#d08000);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--navy);font-family:var(--fd);flex-shrink:0">M</div>
+        <div><div style="font-family:var(--fd);font-weight:800;font-size:13px;color:#fff;line-height:1.2">MATRIX</div><div style="font-family:var(--fd);font-weight:600;font-size:10px;color:var(--gold);letter-spacing:2px">ACADEMY</div></div>
+      </div>
+      <div style="font-size:9px;color:rgba(255,255,255,.25);margin-top:7px;letter-spacing:.5px">PAYMENT MANAGEMENT SYSTEM</div>
+    </div>
+    <nav id="sidebar-nav" style="padding:8px 7px;flex:1;overflow-y:auto"></nav>
+    <div style="padding:10px 14px;border-top:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div style="width:6px;height:6px;border-radius:50%;background:var(--green)" class="pulse"></div>
+        <span style="font-size:10px;color:rgba(255,255,255,.35)">Live · Mar 2026 · 2025–26</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE DRAWER -->
+  <div id="drawer" style="display:none;position:fixed;inset:0;z-index:300" onclick="closeDrawer(event)">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,.5)"></div>
+    <div style="position:absolute;top:0;left:0;bottom:0;width:230px;background:var(--navy);display:flex;flex-direction:column" onclick="event.stopPropagation()" id="drawer-inner"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1">
+        <button class="show-mob" onclick="openDrawer()" style="width:34px;height:34px;background:var(--sl);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">☰</button>
+        <div style="min-width:0">
+          <div id="page-title" style="font-family:var(--fd);font-weight:800;font-size:16px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Dashboard</div>
+          <div class="hide-mob" style="font-size:11px;color:var(--slate)">The Matrix Academy · Muzaffarpur, Bihar</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <button class="hide-mob" onclick="showBulkWA()" style="padding:7px 13px;background:#25D366;color:#fff;border-radius:9px;font-size:12px;font-weight:700">📤 Bulk WA</button>
+        <button onclick="showAddStudent()" style="padding:7px 13px;background:var(--navy);color:#fff;border-radius:9px;font-size:12px;font-weight:700">
+          <span class="hide-mob">+ Enroll</span>
+          <span class="show-mob" style="font-size:17px">➕</span>
+        </button>
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--navy),var(--teal));border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;font-family:var(--fd)">A</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="content"></div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav" id="bottom-nav"></div>
+  </div>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modal-root"></div>
+<!-- TOAST -->
+<div id="toast-root"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const CLASSES = ["Nursery","LKG","UKG","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10"];
+const FEE = {"Nursery":{t:1200,tr:500,a:200,e:150,m:100},"LKG":{t:1400,tr:500,a:200,e:150,m:100},"UKG":{t:1600,tr:500,a:250,e:200,m:100},"Class 1":{t:2000,tr:600,a:300,e:250,m:150},"Class 2":{t:2000,tr:600,a:300,e:250,m:150},"Class 3":{t:2200,tr:600,a:300,e:250,m:150},"Class 4":{t:2200,tr:600,a:350,e:300,m:150},"Class 5":{t:2400,tr:600,a:350,e:300,m:150},"Class 6":{t:2800,tr:700,a:400,e:350,m:200},"Class 7":{t:2800,tr:700,a:400,e:350,m:200},"Class 8":{t:3000,tr:700,a:450,e:400,m:200},"Class 9":{t:3500,tr:800,a:500,e:500,m:250},"Class 10":{t:3500,tr:800,a:500,e:500,m:250}};
+const MS  = ["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"];
+const ML  = ["April","May","June","July","August","September","October","November","December","January","February","March"];
+const CM  = 11, CY = 2026;
+const METHODS = ["Cash","UPI","Cheque","NEFT","Bank Transfer","DD"];
+const MICON = {Cash:"💵",UPI:"📲",Cheque:"🏦",NEFT:"🔁","Bank Transfer":"🏧",DD:"📋"};
+const MCOL  = {Cash:"#16a34a",UPI:"#7c3aed",Cheque:"#0369a1",NEFT:"#0891b2","Bank Transfer":"#0d9488",DD:"#92400e"};
+const MBG   = {Cash:"#dcfce7",UPI:"#f3e8ff",Cheque:"#e0f2fe",NEFT:"#cffafe","Bank Transfer":"#ccfbf1",DD:"#fef9c3"};
+const NOTES = ["Paid on time. No issues.","Paid after reminder. Late by 3 days.","Full amount cleared. Receipt issued.","Paid via UPI — auto-confirmed.","Cheque cleared after 2 working days.","NEFT received. Verified by accountant.","Parent paid at front desk.","Cash deposited at school counter.","Paid with sibling's fee together.","Payment received. Updated manually."];
+const SNAMES=[["Aarav","Sharma"],["Priya","Verma"],["Rohan","Gupta"],["Sneha","Singh"],["Kabir","Patel"],["Ananya","Joshi"],["Vivaan","Yadav"],["Ishaan","Mishra"],["Diya","Agarwal"],["Arjun","Tiwari"],["Meera","Kumar"],["Siddharth","Chauhan"],["Riya","Pandey"],["Aditya","Saxena"],["Kavya","Shukla"],["Yash","Dubey"],["Nisha","Srivastava"],["Rahul","Chaudhary"],["Pooja","Raj"],["Akash","Jain"],["Simran","Mehta"],["Tarun","Bose"],["Divya","Nair"],["Kunal","Desai"],["Tanvi","Iyer"],["Aman","Ghosh"],["Swati","Reddy"],["Nikhil","Kapoor"],["Anjali","Das"],["Varun","Pillai"],["Harshita","Shah"],["Deepak","Naik"],["Ritu","Tomar"],["Saurabh","Rajput"],["Preeti","Bansal"],["Mohit","Soni"],["Kajal","Tripathi"],["Vikas","Rawat"],["Seema","Bhatt"],["Nitin","Rao"]];
+const PHS=["9876543210","9012345678","8123456789","7890123456","9345678901","8765432109","9654321087"];
+
+function rng(s,i=0){return((s*9301+49297+i*31)%233280)/233280;}
+function makePH(s){return Array.from({length:12},(_,i)=>{if(i<CM)return rng(s,i)>0.18?"paid":"overdue";if(i===CM)return rng(s,i+99)>0.45?"paid":rng(s,i+55)>0.5?"pending":"overdue";return"upcoming";});}
+
+function genStudents(){
+  return SNAMES.map(([fn,ln],i)=>{
+    const cls=CLASSES[i%CLASSES.length],fee=FEE[cls],total=Object.values(fee).reduce((a,v)=>a+v,0),ph=makePH(i*137+42);
+    return{id:`MA${String(1001+i).padStart(4,"0")}`,name:`${fn} ${ln}`,firstName:fn,cls,section:["A","B","C"][i%3],roll:(i%30)+1,parent:`${ln} Family`,fatherName:`Mr. ${ln}`,phone:PHS[i%PHS.length],email:`${fn.toLowerCase()}@gmail.com`,fee,totalFee:total,ph,dob:`${2008+(i%10)}-${String((i%12)+1).padStart(2,"0")}-${String((i%28)+1).padStart(2,"0")}`,admDate:`${2018+(i%6)}-06-01`,gender:i%3===0?"Female":"Male",bloodGroup:["A+","B+","O+","AB+","A-","B-"][i%6]};
+  });
+}
+
+const EMPS=[
+  {id:"EMP001",name:"Dr. Rajesh Kumar",role:"Principal",dept:"Administration",salary:75000,status:"paid",phone:"9876500001",email:"principal@matrixacademy.in"},
+  {id:"EMP002",name:"Mrs. Sunita Sharma",role:"Vice Principal",dept:"Administration",salary:58000,status:"paid",phone:"9876500002",email:"vp@matrixacademy.in"},
+  {id:"EMP003",name:"Mr. Amit Verma",role:"Math Teacher",dept:"Science",salary:42000,status:"paid",phone:"9876500003",email:"amit@matrixacademy.in"},
+  {id:"EMP004",name:"Mrs. Priya Singh",role:"English Teacher",dept:"Arts",salary:38000,status:"pending",phone:"9876500004",email:"priya@matrixacademy.in"},
+  {id:"EMP005",name:"Mr. Ramesh Gupta",role:"Science Teacher",dept:"Science",salary:40000,status:"paid",phone:"9876500005",email:"ramesh@matrixacademy.in"},
+  {id:"EMP006",name:"Mrs. Kavita Joshi",role:"Hindi Teacher",dept:"Arts",salary:35000,status:"paid",phone:"9876500006",email:"kavita@matrixacademy.in"},
+  {id:"EMP007",name:"Mr. Deepak Mishra",role:"Sports Coach",dept:"Sports",salary:30000,status:"pending",phone:"9876500007",email:"deepak@matrixacademy.in"},
+  {id:"EMP008",name:"Mrs. Anita Patel",role:"Art Teacher",dept:"Arts",salary:28000,status:"paid",phone:"9876500008",email:"anita@matrixacademy.in"},
+  {id:"EMP009",name:"Mr. Suresh Yadav",role:"Accountant",dept:"Administration",salary:32000,status:"paid",phone:"9876500009",email:"accounts@matrixacademy.in"},
+  {id:"EMP010",name:"Mrs. Meena Agarwal",role:"Librarian",dept:"Administration",salary:24000,status:"paid",phone:"9876500010",email:"library@matrixacademy.in"},
+  {id:"EMP011",name:"Mr. Vikas Tiwari",role:"IT Teacher",dept:"Science",salary:38000,status:"overdue",phone:"9876500011",email:"it@matrixacademy.in"},
+  {id:"EMP012",name:"Mrs. Geeta Chauhan",role:"Nursery Teacher",dept:"Primary",salary:26000,status:"paid",phone:"9876500012",email:"geeta@matrixacademy.in"},
+  {id:"EMP013",name:"Mr. Ravi Sharma",role:"Social Studies",dept:"Arts",salary:36000,status:"paid",phone:"9876500013",email:"ravi@matrixacademy.in"},
+  {id:"EMP014",name:"Mrs. Pooja Mishra",role:"Computer Teacher",dept:"Science",salary:32000,status:"paid",phone:"9876500014",email:"computer@matrixacademy.in"},
+  {id:"EMP015",name:"Mr. Ajay Rawat",role:"Peon",dept:"Support",salary:12000,status:"paid",phone:"9876500015",email:""}
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let STATE = {
+  tab: "dashboard",
+  students: genStudents(),
+  employees: JSON.parse(JSON.stringify(EMPS)),
+  search: "", fCls: "All", fSt: "All",
+  eFlt: "All",
+  phSearch: "", phMon: "All", phMeth: "All", phView: "cards",
+};
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+const INR = n => `₹${Number(n).toLocaleString("en-IN")}`;
+const SC  = s => ({paid:"#22c55e",pending:"#f59e0b",overdue:"#ef4444",upcoming:"#94a3b8"}[s]||"#94a3b8");
+const SB  = s => ({paid:"#dcfce7",pending:"#fef9c3",overdue:"#fee2e2",upcoming:"#f1f5f9"}[s]||"#f1f5f9");
+const ST  = s => ({paid:"#166534",pending:"#92400e",overdue:"#991b1b",upcoming:"#475569"}[s]||"#475569");
+const statusTag = s => `<span class="tag" style="background:${SB(s)};color:${ST(s)}">${s==="paid"?"✓ ":s==="overdue"?"⚠ ":s==="pending"?"⏳ ":"— "}${s.toUpperCase()}</span>`;
+const hsl = i => `hsl(${i*37%360},50%,57%)`;
+
+function genTxns(students){
+  const txns=[];let id=5001;
+  students.forEach(s=>s.ph.forEach((st,mi)=>{
+    if(st!=="paid")return;
+    const m=METHODS[Math.floor((s.id.charCodeAt(2)*mi*7+13)%METHODS.length)];
+    const note=NOTES[Math.floor((s.id.charCodeAt(3)*mi+7)%NOTES.length)];
+    const day=[1,2,3,5,6,7,8,10,12,14,15][Math.floor((id*3+mi)%11)];
+    const cy=mi<9?2025:2026,cm=mi<9?mi+4:mi-8;
+    txns.push({id:`TXN${id++}`,studentId:s.id,studentName:s.name,cls:s.cls,section:s.section,parent:s.parent,phone:s.phone,monthLabel:ML[mi],amount:s.totalFee,method:m,note,dateLabel:`${day} ${ML[mi]} ${cy}`,receiptNo:`MA-${cy}-${String(id-1).padStart(4,"0")}`,verifiedBy:["Suresh Yadav","Sunita Sharma","Dr. R. Kumar"][id%3],fee:s.fee,date:`${cy}-${String(cm).padStart(2,"0")}-${String(day).padStart(2,"0")}`});
+  }));
+  return txns.sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type="success"){
+  clearTimeout(toastTimer);
+  const bg = type==="whatsapp"?"#075e54":"#0f172a";
+  const icon = type==="whatsapp"?"📱":"✅";
+  document.getElementById("toast-root").innerHTML = `<div class="toast" style="background:${bg}">${icon} ${msg}</div>`;
+  toastTimer = setTimeout(()=>document.getElementById("toast-root").innerHTML="", 3500);
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════════════════
+function closeModal(){ document.getElementById("modal-root").innerHTML=""; }
+function showModal(html){
+  document.getElementById("modal-root").innerHTML = `<div class="overlay" onclick="closeModal()">${html}</div>`;
+  document.querySelector(".modal")?.addEventListener("click",e=>e.stopPropagation());
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════════
+const NAV = [
+  {id:"dashboard",label:"Dashboard",icon:"📊"},
+  {id:"students", label:"Students",  icon:"🎓"},
+  {id:"payments", label:"Payments",  icon:"💳"},
+  {id:"history",  label:"History",   icon:"🧾"},
+  {id:"employees",label:"Employees", icon:"👥"},
+  {id:"reports",  label:"Reports",   icon:"📈"},
+  {id:"reminders",label:"Reminders", icon:"🔔"},
+  {id:"settings", label:"Settings",  icon:"⚙️"},
+];
+const MOBNAV = NAV.slice(0,5);
+
+function navHTML(active){
+  return NAV.map(n=>`
+    <button onclick="goTab('${n.id}')" class="nav-btn" style="display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:9px;margin-bottom:2px;background:${active===n.id?"rgba(245,166,35,.15)":"transparent"};color:${active===n.id?"var(--gold)":"rgba(255,255,255,.45)"};font-size:12px;font-weight:${active===n.id?700:400};border-left:3px solid ${active===n.id?"var(--gold)":"transparent"};text-align:left">
+      <span style="font-size:15px">${n.icon}</span>${n.label}
+    </button>`).join("");
+}
+
+function bottomNavHTML(active){
+  return MOBNAV.map(n=>`
+    <button onclick="goTab('${n.id}')" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;background:transparent;color:${active===n.id?"var(--gold)":"rgba(255,255,255,.38)"};border-top:2px solid ${active===n.id?"var(--gold)":"transparent"};transition:color .15s">
+      <span style="font-size:19px">${n.icon}</span>
+      <span style="font-size:9px;font-weight:${active===n.id?700:400}">${n.label.split(" ")[0]}</span>
+    </button>`).join("") + `
+    <button onclick="openDrawer()" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;background:transparent;color:rgba(255,255,255,.38);border-top:2px solid transparent">
+      <span style="font-size:19px">☰</span><span style="font-size:9px">More</span>
+    </button>`;
+}
+
+function goTab(id){
+  STATE.tab = id;
+  document.getElementById("page-title").textContent = NAV.find(n=>n.id===id)?.label||"";
+  document.getElementById("sidebar-nav").innerHTML = navHTML(id);
+  document.getElementById("bottom-nav").innerHTML = bottomNavHTML(id);
+  closeDrawer();
+  renderContent();
+}
+
+function openDrawer(){
+  const d = document.getElementById("drawer");
+  document.getElementById("drawer-inner").innerHTML = `
+    <div style="padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07)">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;background:linear-gradient(135deg,var(--gold),#d08000);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--navy);font-family:var(--fd)">M</div>
+        <div><div style="font-family:var(--fd);font-weight:800;font-size:13px;color:#fff">MATRIX</div><div style="font-family:var(--fd);font-size:10px;color:var(--gold);letter-spacing:2px">ACADEMY</div></div>
+      </div>
+    </div>
+    <nav style="padding:8px 7px;flex:1;overflow-y:auto">${navHTML(STATE.tab)}</nav>`;
+  d.style.display="block";
+}
+function closeDrawer(e){ if(!e||e.target===document.getElementById("drawer")) document.getElementById("drawer").style.display="none"; }
+
+// ═══════════════════════════════════════════════════════════
+// COMPUTED
+// ═══════════════════════════════════════════════════════════
+function getStats(){
+  const {students,employees} = STATE;
+  const paidS   = students.filter(s=>s.ph[CM]==="paid");
+  const overS   = students.filter(s=>s.ph[CM]==="overdue"||s.ph[CM]==="pending");
+  const mRev    = paidS.reduce((a,s)=>a+s.totalFee,0);
+  const pendAmt = overS.reduce((a,s)=>a+s.totalFee,0);
+  const totSal  = employees.reduce((a,e)=>a+e.salary,0);
+  const paidSal = employees.filter(e=>e.status==="paid").reduce((a,e)=>a+e.salary,0);
+  const netP    = mRev - paidSal;
+  const cRate   = Math.round(paidS.length/students.length*100);
+  return {paidS,overS,mRev,pendAmt,totSal,paidSal,netP,cRate};
+}
+
+function getFiltStudents(){
+  const {students,search,fCls,fSt} = STATE;
+  return students.filter(s=>{
+    const ms = s.name.toLowerCase().includes(search.toLowerCase())||s.id.includes(search)||s.phone.includes(search);
+    return ms&&(fCls==="All"||s.cls===fCls)&&(fSt==="All"||s.ph[CM]===fSt);
+  });
+}
+
+function getFiltTxns(){
+  const all = genTxns(STATE.students);
+  const {phSearch,phMon,phMeth} = STATE;
+  return all.filter(t=>{
+    const ms = t.studentName.toLowerCase().includes(phSearch.toLowerCase())||t.receiptNo.includes(phSearch);
+    return ms&&(phMon==="All"||t.monthLabel===phMon)&&(phMeth==="All"||t.method===phMeth);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════════════
+function markPaid(id){
+  STATE.students = STATE.students.map(s=>s.id===id?{...s,ph:s.ph.map((v,i)=>i===CM?"paid":v)}:s);
+  showToast("Payment recorded!");
+  closeModal();
+  renderContent();
+}
+
+function paySalary(id){
+  STATE.employees = STATE.employees.map(e=>e.id===id?{...e,status:"paid"}:e);
+  showToast("Salary processed!");
+  closeModal();
+  renderContent();
+}
+
+function sendWAToast(name,phone){
+  closeModal();
+  showToast(`WhatsApp sent to +91 ${phone}`,"whatsapp");
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════════
+function showStudentDetail(id){
+  const s = STATE.students.find(x=>x.id===id);
+  if(!s)return;
+  const pc=s.ph.filter(p=>p==="paid").length,oc=s.ph.filter(p=>p==="overdue").length;
+  const phGrid = MS.map((m,i)=>`
+    <div style="text-align:center">
+      <div style="font-size:8px;color:var(--slate);margin-bottom:2px;font-weight:${i===CM?700:400}">${m}</div>
+      <div style="height:28px;border-radius:6px;background:${SB(s.ph[i])};display:flex;align-items:center;justify-content:center;font-size:10px;color:${SC(s.ph[i])};font-weight:700;border:${i===CM?"2px solid var(--gold)":"none"}">
+        ${s.ph[i]==="paid"?"✓":s.ph[i]==="overdue"?"!":s.ph[i]==="pending"?"?":"–"}
+      </div>
+    </div>`).join("");
+
+  showModal(`
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div style="width:46px;height:46px;background:linear-gradient(135deg,var(--navy),var(--teal));border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;font-family:var(--fd)">${s.firstName[0]}</div>
+          <div>
+            <div style="font-family:var(--fd);font-weight:800;font-size:17px">${s.name}</div>
+            <div style="color:var(--slate);font-size:11px;margin-top:2px">${s.id} · ${s.cls}-${s.section} · Roll ${s.roll}</div>
+          </div>
+        </div>
+        <button onclick="closeModal()" style="background:var(--sl);color:var(--slate);border-radius:9px;padding:5px 11px;font-size:13px">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px">
+        ${[["Father",s.fatherName],["Phone",s.phone],["Blood",s.bloodGroup],["Gender",s.gender],["D.O.B",s.dob],["Admitted",s.admDate]].map(([k,v])=>`
+          <div style="background:var(--sl);border-radius:8px;padding:8px 10px">
+            <div style="font-size:9px;color:var(--slate);font-weight:700;margin-bottom:2px">${k}</div>
+            <div style="font-weight:600;font-size:12px">${v}</div>
+          </div>`).join("")}
+      </div>
+      <div style="background:#eff6ff;border-radius:10px;padding:12px;margin-bottom:12px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:11px;color:#1d4ed8;margin-bottom:8px">FEE BREAKDOWN (MONTHLY)</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center">
+          ${[["Tuition",s.fee.t],["Transport",s.fee.tr],["Activity",s.fee.a],["Exam",s.fee.e],["Misc",s.fee.m]].map(([k,v])=>`
+            <div><div style="font-weight:800;font-size:13px;color:#1d4ed8">${INR(v)}</div><div style="font-size:9px;color:#3b82f6;margin-top:1px">${k}</div></div>`).join("")}
+        </div>
+        <div style="border-top:1px solid #bfdbfe;margin-top:10px;padding-top:8px;display:flex;justify-content:space-between">
+          <span style="font-weight:700;font-size:13px;color:#1d4ed8">Total Monthly</span>
+          <span style="font-weight:800;font-size:18px;color:#1d4ed8">${INR(s.totalFee)}</span>
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:12px;margin-bottom:8px;display:flex;justify-content:space-between">
+          <span>2025–26 Payment History</span>
+          <div style="display:flex;gap:8px;font-size:11px;font-weight:400"><span style="color:var(--green)">✓ ${pc}</span><span style="color:var(--red)">⚠ ${oc}</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:3px">${phGrid}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="sendWAToast('${s.name}','${s.phone}')" style="flex:1;padding:10px;background:#25D366;color:#fff;border-radius:10px;font-size:13px;font-weight:700">📱 Remind</button>
+        ${s.ph[CM]!=="paid"?`<button onclick="markPaid('${s.id}')" style="flex:1;padding:10px;background:#eff6ff;color:#1d4ed8;border-radius:10px;font-size:13px;font-weight:700">✓ Mark Paid</button>`:""}
+        <button onclick="closeModal()" style="flex:1;padding:10px;background:var(--sl);color:var(--text2);border-radius:10px;font-size:13px">Close</button>
+      </div>
+    </div>`);
+}
+
+function showWAModal(id){
+  const s = STATE.students.find(x=>x.id===id);
+  if(!s)return;
+  const msg=`Dear ${s.fatherName},\n\nReminder from *The Matrix Academy, Muzaffarpur*.\n\n*${s.name}* (${s.cls}-${s.section}) has pending fee of *${INR(s.totalFee)}* for *${MS[CM]} ${CY}*.\n\nPlease pay to avoid late fine.\n📞 0621-2200123`;
+  showModal(`
+    <div class="modal">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="width:40px;height:40px;background:#25D366;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📱</div>
+        <div><div style="font-family:var(--fd);font-weight:700;font-size:15px">WhatsApp Reminder</div><div style="font-size:12px;color:var(--slate)">via WhatsApp Business API</div></div>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;color:#16a34a;margin-bottom:5px;letter-spacing:1px">MESSAGE PREVIEW</div>
+        <div style="font-size:12px;color:#166534;line-height:1.8;white-space:pre-line">${msg}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="background:var(--sl);border-radius:9px;padding:10px"><div style="font-size:10px;color:var(--slate);font-weight:600">TO</div><div style="font-weight:700;font-size:13px;margin-top:1px">${s.parent}</div><div style="font-size:12px;color:#3b82f6">+91 ${s.phone}</div></div>
+        <div style="background:#fee2e2;border-radius:9px;padding:10px"><div style="font-size:10px;color:var(--red);font-weight:600">DUE</div><div style="font-weight:800;font-size:17px;color:var(--red);margin-top:1px">${INR(s.totalFee)}</div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="closeModal()" style="flex:1;padding:10px;background:var(--sl);color:var(--text2);border-radius:10px">Cancel</button>
+        <button onclick="sendWAToast('${s.name}','${s.phone}')" style="flex:1;padding:10px;background:#25D366;color:#fff;border-radius:10px;font-weight:700">📤 Send</button>
+      </div>
+    </div>`);
+}
+
+function showBulkWA(){
+  const overS = STATE.students.filter(s=>s.ph[CM]==="overdue"||s.ph[CM]==="pending");
+  showModal(`
+    <div class="modal">
+      <div style="font-family:var(--fd);font-weight:800;font-size:17px;margin-bottom:5px">📢 Bulk WhatsApp</div>
+      <div style="color:var(--slate);font-size:13px;margin-bottom:12px">Send to all overdue & pending parents</div>
+      <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:13px;margin-bottom:12px">
+        <div style="font-weight:700;color:#ea580c;margin-bottom:7px">📋 ${overS.length} Recipients</div>
+        ${overS.slice(0,5).map(s=>`<div style="font-size:12px;color:#7c3aed;padding:3px 0;border-bottom:1px dashed #e9d5ff;display:flex;justify-content:space-between"><span>${s.name} — ${s.cls}</span><span style="font-weight:700">${INR(s.totalFee)}</span></div>`).join("")}
+        ${overS.length>5?`<div style="font-size:12px;color:var(--slate);margin-top:5px">...and ${overS.length-5} more</div>`:""}
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="closeModal()" style="flex:1;padding:10px;background:var(--sl);color:var(--text2);border-radius:10px">Cancel</button>
+        <button onclick="closeModal();showToast('Bulk WhatsApp sent to ${overS.length} parents!','whatsapp')" style="flex:1;padding:10px;background:#25D366;color:#fff;border-radius:10px;font-weight:700">📤 Send All (${overS.length})</button>
+      </div>
+    </div>`);
+}
+
+function showAddStudent(){
+  const classOpts = CLASSES.map(c=>`<option>${c}</option>`).join("");
+  showModal(`
+    <div class="modal">
+      <div style="font-family:var(--fd);font-weight:800;font-size:17px;margin-bottom:14px">➕ Enroll New Student</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <div><div style="font-size:11px;font-weight:600;color:var(--slate);margin-bottom:4px">FULL NAME</div><input id="ns-name" class="ma-input" placeholder="Student name"/></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--slate);margin-bottom:4px">FATHER'S NAME</div><input id="ns-parent" class="ma-input" placeholder="Father name"/></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--slate);margin-bottom:4px">PHONE</div><input id="ns-phone" class="ma-input" type="tel" placeholder="Mobile number"/></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--slate);margin-bottom:4px">CLASS</div><select id="ns-cls" style="width:100%">${classOpts}</select></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--slate);margin-bottom:4px">SECTION</div><select id="ns-sec" style="width:100%"><option>A</option><option>B</option><option>C</option></select></div>
+        <div><div style="font-size:11px;font-weight:600;color:var(--slate);margin-bottom:4px">GENDER</div><select id="ns-gen" style="width:100%"><option>Male</option><option>Female</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="closeModal()" style="flex:1;padding:10px;background:var(--sl);color:var(--text2);border-radius:10px">Cancel</button>
+        <button onclick="submitAddStudent()" style="flex:1;padding:10px;background:var(--navy);color:#fff;border-radius:10px;font-weight:700">Enroll Student</button>
+      </div>
+    </div>`);
+}
+
+function submitAddStudent(){
+  const name  = document.getElementById("ns-name")?.value.trim();
+  const phone = document.getElementById("ns-phone")?.value.trim();
+  const cls   = document.getElementById("ns-cls")?.value;
+  const sec   = document.getElementById("ns-sec")?.value;
+  const gen   = document.getElementById("ns-gen")?.value;
+  const parent= document.getElementById("ns-parent")?.value.trim();
+  if(!name||!phone){showToast("Name and phone are required","error");return;}
+  const fee = FEE[cls], total = Object.values(fee).reduce((a,v)=>a+v,0);
+  STATE.students.push({
+    id:`MA${String(1001+STATE.students.length).padStart(4,"0")}`,
+    name,firstName:name.split(" ")[0],cls,section:sec,
+    roll:STATE.students.filter(s=>s.cls===cls).length+1,
+    parent:`${parent||name.split(" ")[1]||""} Family`,fatherName:`Mr. ${parent||""}`,
+    phone,email:"",fee,totalFee:total,ph:makePH(Date.now()%1000),
+    dob:"2010-01-01",admDate:new Date().toISOString().split("T")[0],
+    gender:gen,bloodGroup:"O+"
+  });
+  showToast(`${name} enrolled!`);
+  closeModal();
+  renderContent();
+}
+
+function showPaySalary(id){
+  const e = STATE.employees.find(x=>x.id===id);
+  if(!e)return;
+  const rows=[["Basic",Math.round(e.salary*.7)],["HRA",Math.round(e.salary*.2)],["Allowances",Math.round(e.salary*.1)],["Gross",e.salary],["PF Deduction",Math.round(e.salary*.12)],["Net Payable",Math.round(e.salary*.88)]];
+  showModal(`
+    <div class="modal">
+      <div style="font-family:var(--fd);font-weight:800;font-size:17px;margin-bottom:12px">💸 Process Salary</div>
+      <div style="background:var(--sl);border-radius:10px;padding:12px;margin-bottom:12px"><div style="font-weight:700;font-size:14px">${e.name}</div><div style="color:var(--slate);font-size:12px;margin-top:2px">${e.role} · ${e.dept}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        ${rows.map(([k,v])=>`<div style="background:${k==="Net Payable"?"#eff6ff":"#f8fafc"};border-radius:8px;padding:9px 11px;border:${k==="Net Payable"?"2px solid #bfdbfe":"none"}"><div style="font-size:10px;color:var(--slate);font-weight:600">${k}</div><div style="font-weight:700;font-size:14px;color:${k==="Net Payable"?"#1d4ed8":"var(--text)"};margin-top:1px">${INR(v)}</div></div>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="closeModal()" style="flex:1;padding:10px;background:var(--sl);color:var(--text2);border-radius:10px">Cancel</button>
+        <button onclick="paySalary('${e.id}')" style="flex:1;padding:10px;background:var(--navy);color:#fff;border-radius:10px;font-weight:700">✓ Confirm</button>
+      </div>
+    </div>`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+function renderDashboard(){
+  const {overS,mRev,pendAmt,totSal,paidSal,netP,cRate,paidS} = getStats();
+  const {students,employees} = STATE;
+
+  const kpis = [
+    {icon:"💰",label:"Monthly Revenue",value:INR(mRev),sub:`${paidS.length}/${students.length} paid`,color:"var(--teal)",click:"goTab('payments')"},
+    {icon:"⚠️",label:"Pending Amount",value:INR(pendAmt),sub:`${overS.length} overdue`,color:"var(--red)",click:"goTab('students')"},
+    {icon:"👥",label:"Salary Bill",value:INR(totSal),sub:`${employees.filter(e=>e.status==="paid").length}/${employees.length} paid`,color:"var(--gold)",click:"goTab('employees')"},
+    {icon:"📈",label:"Net Profit",value:INR(Math.abs(netP)),sub:netP>=0?"Surplus":"Deficit",color:netP>=0?"var(--green)":"var(--red)",click:""},
+  ];
+
+  const kpiHTML = `<div class="kpi-grid">${kpis.map(k=>`
+    <div class="card" onclick="${k.click}" style="padding:16px 18px;cursor:${k.click?"pointer":"default"};border-top:3px solid ${k.color};position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+      <div style="position:absolute;right:12px;top:12px;font-size:24px;opacity:.1">${k.icon}</div>
+      <div style="font-size:24px;margin-bottom:6px">${k.icon}</div>
+      <div class="kv" style="color:${k.color}">${k.value}</div>
+      <div class="kl">${k.label}</div>
+      <div class="ks">${k.sub}</div>
+    </div>`).join("")}</div>`;
+
+  const classBars = CLASSES.map(cls=>{
+    const cs=students.filter(s=>s.cls===cls),p=cs.filter(s=>s.ph[CM]==="paid").length,pct=cs.length?Math.round(p/cs.length*100):0;
+    const col=pct===100?"var(--green)":pct>60?"var(--teal)":pct>30?"var(--amber)":"var(--red)";
+    return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">
+      <div style="width:60px;font-size:10px;font-weight:600;color:var(--text2);flex-shrink:0">${cls}</div>
+      <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      <div style="font-size:10px;color:var(--text2);width:32px;text-align:right;font-weight:600">${p}/${cs.length}</div>
+    </div>`;
+  }).join("");
+
+  const statusRows = ["paid","pending","overdue","upcoming"].map(st=>{
+    const cnt=students.filter(s=>s.ph[CM]===st).length,pct=Math.round(cnt/students.length*100);
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:7px;height:7px;border-radius:50%;background:${SC(st)}"></div><span style="font-size:12px;font-weight:500;text-transform:capitalize">${st}</span></div>
+        <span style="font-size:12px;font-weight:700">${cnt} <span style="color:var(--slate);font-weight:400">(${pct}%)</span></span>
+      </div>
+      <div style="background:#f1f5f9;border-radius:4px;height:5px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${SC(st)};border-radius:4px"></div></div>
+    </div>`;
+  }).join("");
+
+  const overdueRows = overS.slice(0,7).map(s=>`
+    <tr style="border-bottom:1px solid #f8fafc;cursor:pointer" onclick="showStudentDetail('${s.id}')">
+      <td style="padding:10px 11px;font-weight:600">${s.name}</td>
+      <td style="padding:10px 11px"><span style="background:#eff6ff;color:#1d4ed8;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${s.cls}-${s.section}</span></td>
+      <td style="padding:10px 11px;font-size:12px;color:var(--text2)">${s.parent}</td>
+      <td style="padding:10px 11px;font-size:12px;color:#3b82f6">${s.phone}</td>
+      <td style="padding:10px 11px;font-weight:700">${INR(s.totalFee)}</td>
+      <td style="padding:10px 11px">${statusTag(s.ph[CM])}</td>
+      <td style="padding:10px 11px" onclick="event.stopPropagation()">
+        <div style="display:flex;gap:5px">
+          <button onclick="showWAModal('${s.id}')" style="padding:4px 8px;background:#f0fdf4;color:#16a34a;border-radius:6px;font-size:11px;font-weight:700">📱</button>
+          <button onclick="markPaid('${s.id}')" style="padding:4px 8px;background:#eff6ff;color:#1d4ed8;border-radius:6px;font-size:11px;font-weight:700">✓ Paid</button>
+        </div>
+      </td>
+    </tr>`).join("");
+
+  const overdueCards = overS.slice(0,5).map(s=>`
+    <div style="border:1.5px solid var(--border);border-radius:11px;padding:12px;cursor:pointer" onclick="showStudentDetail('${s.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div><div style="font-weight:700;font-size:13px">${s.name}</div><div style="font-size:11px;color:var(--slate)">${s.cls}-${s.section} · ${s.phone}</div></div>
+        ${statusTag(s.ph[CM])}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:800;font-size:14px;color:var(--red)">${INR(s.totalFee)}</span>
+        <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+          <button onclick="showWAModal('${s.id}')" style="padding:5px 9px;background:#f0fdf4;color:#16a34a;border-radius:7px;font-size:12px;font-weight:700">📱</button>
+          <button onclick="markPaid('${s.id}')" style="padding:5px 9px;background:#eff6ff;color:#1d4ed8;border-radius:7px;font-size:12px;font-weight:700">✓</button>
+        </div>
+      </div>
+    </div>`).join("");
+
+  return `
+    ${kpiHTML}
+    <div class="g21" style="margin-bottom:14px">
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+          Class-wise Collection
+          <span style="font-size:11px;background:var(--sl);color:var(--slate);padding:3px 9px;border-radius:20px;font-weight:400">${cRate}%</span>
+        </div>
+        ${classBars}
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">Status</div>
+        ${statusRows}
+        <div style="margin-top:12px;background:linear-gradient(135deg,var(--navy),#1a2235);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-family:var(--fd);font-weight:800;font-size:22px;color:var(--gold)">${cRate}%</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.5);margin-top:1px">Collection Rate</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px">Overdue & Pending</div>
+        <button onclick="showBulkWA()" style="padding:6px 12px;background:#25D366;color:#fff;border-radius:8px;font-size:12px;font-weight:700">📤 Bulk Remind</button>
+      </div>
+      <div class="ov-list">${overdueCards}</div>
+      <div class="hide-mob tbl-wrap"><table>
+        <thead><tr style="border-bottom:2px solid var(--border)">
+          ${["Student","Class","Parent","Phone","Amount","Status","Actions"].map(h=>`<th style="color:var(--slate);letter-spacing:.7px">${h.toUpperCase()}</th>`).join("")}
+        </tr></thead>
+        <tbody>${overdueRows}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function renderStudents(){
+  const filtS = getFiltStudents();
+  const clsOpts = ["All",...CLASSES].map(c=>`<option ${STATE.fCls===c?"selected":""}>${c}</option>`).join("");
+  const stOpts = ["All","paid","pending","overdue"].map(s=>`<option value="${s}" ${STATE.fSt===s?"selected":""}>${s==="All"?"All Status":s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join("");
+
+  const mobileCards = filtS.map((s,i)=>`
+    <div class="card" style="padding:13px;cursor:pointer" onclick="showStudentDetail('${s.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:36px;height:36px;background:${hsl(i)};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;font-family:var(--fd);flex-shrink:0">${s.firstName[0]}</div>
+          <div><div style="font-weight:700;font-size:13px">${s.name}</div><div style="font-size:11px;color:var(--slate)">${s.id} · ${s.cls}-${s.section}</div></div>
+        </div>
+        ${statusTag(s.ph[CM])}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <div style="font-size:12px;color:var(--slate)">👤 ${s.parent} · 📞 ${s.phone}</div>
+        <div style="font-weight:700;color:var(--teal);font-size:13px">${INR(s.totalFee)}</div>
+      </div>
+      <div style="display:flex;gap:3px">${s.ph.map(p=>`<div style="flex:1;height:5px;border-radius:2px;background:${SB(p)}"></div>`).join("")}</div>
+    </div>`).join("");
+
+  const desktopRows = filtS.map((s,i)=>`
+    <tr style="border-bottom:1px solid #f8fafc;cursor:pointer" onclick="showStudentDetail('${s.id}')">
+      <td style="font-size:10px;color:var(--slate);font-family:monospace">${s.id}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:28px;height:28px;background:${hsl(i)};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;font-family:var(--fd);flex-shrink:0">${s.firstName[0]}</div>
+          <div><div style="font-weight:600;font-size:13px">${s.name}</div><div style="font-size:10px;color:var(--slate)">${s.gender}</div></div>
+        </div>
+      </td>
+      <td><span style="background:#eff6ff;color:#1d4ed8;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${s.cls}-${s.section}</span></td>
+      <td style="font-size:12px;color:var(--text2)">${s.parent}</td>
+      <td style="font-size:12px;color:#3b82f6">${s.phone}</td>
+      <td style="font-weight:700">${INR(s.totalFee)}</td>
+      <td>${statusTag(s.ph[CM])}</td>
+      <td><div style="display:flex;gap:2px">${s.ph.map((p,mi)=>`<div title="${MS[mi]}" style="width:9px;height:12px;border-radius:2px;background:${SB(p)};border:1px solid ${SC(p)}44"></div>`).join("")}</div></td>
+      <td onclick="event.stopPropagation()">
+        <div style="display:flex;gap:4px">
+          <button onclick="showStudentDetail('${s.id}')" style="padding:4px 8px;background:var(--sl);color:var(--text2);border-radius:6px;font-size:11px">View</button>
+          <button onclick="showWAModal('${s.id}')" style="padding:4px 8px;background:#f0fdf4;color:#16a34a;border-radius:6px;font-size:11px">📱</button>
+          ${s.ph[CM]!=="paid"?`<button onclick="markPaid('${s.id}')" style="padding:4px 8px;background:#eff6ff;color:#1d4ed8;border-radius:6px;font-size:11px">✓</button>`:""}
+        </div>
+      </td>
+    </tr>`).join("");
+
+  return `
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+      <input class="ma-input" value="${STATE.search}" onchange="STATE.search=this.value;renderContent()" oninput="STATE.search=this.value;renderContent()" placeholder="🔍 Search name, ID, phone…" style="max-width:220px;min-width:130px"/>
+      <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;background:var(--white);color:var(--text)" onchange="STATE.fCls=this.value;renderContent()">${clsOpts}</select>
+      <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;background:var(--white);color:var(--text)" onchange="STATE.fSt=this.value;renderContent()">${stOpts}</select>
+      <span style="font-size:12px;color:var(--slate);font-weight:600;margin-left:auto">${filtS.length} students</span>
+    </div>
+    <div class="s-list">${mobileCards}</div>
+    <div class="card hide-mob tbl-wrap"><table>
+      <thead><tr style="background:#f8fafc;border-bottom:2px solid var(--border)">
+        ${["ID","Student","Class","Parent","Phone","Fee","Status","Year","Actions"].map(h=>`<th style="color:var(--slate);letter-spacing:.6px">${h}</th>`).join("")}
+      </tr></thead>
+      <tbody>${desktopRows}</tbody>
+    </table></div>`;
+}
+
+function renderPayments(){
+  const feeRows = CLASSES.map((cls,i)=>{
+    const f=FEE[cls],total=Object.values(f).reduce((a,v)=>a+v,0);
+    return `<tr style="border-bottom:1px solid var(--border);background:${i%2?"#fafcff":"#fff"}">
+      <td style="font-weight:700;color:var(--navy);white-space:nowrap">${cls}</td>
+      ${[f.t,f.tr,f.a,f.e,f.m].map(v=>`<td style="color:var(--text2);white-space:nowrap">${INR(v)}</td>`).join("")}
+      <td style="font-weight:800;color:var(--teal);white-space:nowrap">${INR(total)}</td>
+      <td style="font-weight:700;color:#7c3aed;white-space:nowrap">${INR(total*12)}</td>
+    </tr>`;
+  }).join("");
+
+  const calRows = STATE.students.slice(0,15).map(s=>{
+    const pc=s.ph.filter(p=>p==="paid").length;
+    return `<tr style="border-bottom:1px solid #f8fafc;cursor:pointer" onclick="showStudentDetail('${s.id}')">
+      <td style="font-weight:600;font-size:12px;white-space:nowrap">${s.name}</td>
+      <td style="color:var(--slate);font-size:11px;white-space:nowrap">${s.cls}</td>
+      ${s.ph.map((p,mi)=>`<td style="padding:3px 2px;text-align:center;background:${mi===CM?"#f0f7ff":"transparent"}"><div style="width:22px;height:20px;margin:0 auto;border-radius:4px;background:${SB(p)};color:${SC(p)};font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">${p==="paid"?"✓":p==="overdue"?"!":p==="pending"?"?":"–"}</div></td>`).join("")}
+      <td style="font-weight:700;font-size:12px;color:var(--teal);white-space:nowrap">${INR(pc*s.totalFee)}</td>
+    </tr>`;
+  }).join("");
+
+  return `
+    <div class="card" style="padding:18px;margin-bottom:14px">
+      <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">📋 Monthly Fee Structure</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr style="background:var(--navy)">${["Class","Tuition","Transport","Activity","Exam","Misc","Total/Mo","Annual"].map(h=>`<th style="color:rgba(255,255,255,.7);white-space:nowrap">${h}</th>`).join("")}</tr></thead>
+        <tbody>${feeRows}</tbody>
+      </table></div>
+    </div>
+    <div class="card" style="padding:18px">
+      <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">📅 Annual Payment Calendar 2025–26</div>
+      <div class="tbl-wrap"><table style="min-width:800px">
+        <thead><tr style="border-bottom:2px solid var(--border)">
+          <th style="text-align:left;color:var(--slate);white-space:nowrap">STUDENT</th>
+          <th style="color:var(--slate)">CLS</th>
+          ${MS.map((m,i)=>`<th style="text-align:center;font-size:9px;color:${i===CM?"#1d4ed8":"var(--slate)"};background:${i===CM?"#eff6ff":"transparent"};white-space:nowrap">${m}</th>`).join("")}
+          <th style="color:var(--slate)">TOTAL</th>
+        </tr></thead>
+        <tbody>${calRows}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function renderHistory(){
+  const allTxns = genTxns(STATE.students);
+  const filtTxns = getFiltTxns();
+  const monOpts = ["All",...ML].map(m=>`<option value="${m}" ${STATE.phMon===m?"selected":""}>${m==="All"?"All Months":m}</option>`).join("");
+  const methOpts = ["All",...METHODS].map(m=>`<option value="${m}" ${STATE.phMeth===m?"selected":""}>${m==="All"?"All Methods":m}</option>`).join("");
+
+  const methodPills = METHODS.map(m=>{
+    const cnt=filtTxns.filter(t=>t.method===m).length,amt=filtTxns.filter(t=>t.method===m).reduce((a,t)=>a+t.amount,0);
+    if(!cnt)return "";
+    const active=STATE.phMeth===m;
+    return `<div onclick="STATE.phMeth=STATE.phMeth==='${m}'?'All':'${m}';renderContent()" style="display:flex;align-items:center;gap:6px;padding:6px 11px;background:${active?MBG[m]:"#fff"};border:1.5px solid ${active?MCOL[m]:"var(--border)"};border-radius:10px;cursor:pointer;flex-shrink:0;transition:all .15s">
+      <span style="font-size:15px">${MICON[m]}</span>
+      <div><div style="font-weight:700;font-size:11px;color:${MCOL[m]}">${m}</div><div style="font-size:10px;color:var(--slate)">${cnt} · ${INR(amt)}</div></div>
+    </div>`;
+  }).join("");
+
+  const txnCards = filtTxns.slice(0,48).map(t=>`
+    <div class="card txn-card" style="padding:0;overflow:hidden">
+      <div style="height:4px;background:linear-gradient(90deg,${MCOL[t.method]},${MCOL[t.method]}66)"></div>
+      <div style="padding:14px 16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--navy),var(--teal));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;font-family:var(--fd);flex-shrink:0">${t.studentName[0]}</div>
+            <div><div style="font-weight:700;font-size:13px">${t.studentName}</div><div style="font-size:11px;color:var(--slate)">${t.cls}-${t.section}</div></div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;margin-left:8px">
+            <div style="font-family:var(--fd);font-weight:800;font-size:15px;color:var(--teal)">${INR(t.amount)}</div>
+            <div style="font-size:10px;color:var(--slate);margin-top:1px">${t.monthLabel}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:9px;align-items:center;flex-wrap:wrap">
+          <span style="display:inline-flex;align-items:center;gap:4px;background:${MBG[t.method]};color:${MCOL[t.method]};padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700">${MICON[t.method]} ${t.method}</span>
+          <span style="font-size:11px;color:var(--slate)">📅 ${t.dateLabel}</span>
+        </div>
+        <div class="hide-mob" style="background:var(--sl);border-radius:8px;padding:7px 10px;margin-bottom:9px">
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center">
+            ${[["Tuition",t.fee?.t],["Transport",t.fee?.tr],["Activity",t.fee?.a],["Exam",t.fee?.e],["Misc",t.fee?.m]].map(([k,v])=>`<div><div style="font-size:10px;color:var(--teal);font-weight:700">${INR(v||0)}</div><div style="font-size:9px;color:var(--slate);margin-top:1px">${k}</div></div>`).join("")}
+          </div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 9px;margin-bottom:9px;display:flex;gap:5px">
+          <span style="font-size:12px;flex-shrink:0">📝</span>
+          <div style="font-size:12px;color:#92400e;line-height:1.5">${t.note}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:7px;border-top:1px dashed var(--border)">
+          <div>
+            <div style="font-size:10px;color:var(--slate)">🧾 <span style="font-weight:700;color:var(--navy);font-family:monospace">${t.receiptNo}</span></div>
+            <div style="font-size:10px;color:var(--slate);margin-top:1px">✓ ${t.verifiedBy}</div>
+          </div>
+          <button onclick="showStudentDetail('${t.studentId}')" style="padding:5px 10px;background:#eff6ff;color:#1d4ed8;border-radius:7px;font-size:11px;font-weight:600">👁 View</button>
+        </div>
+      </div>
+    </div>`).join("");
+
+  return `
+    <div class="kpi-grid" style="margin-bottom:12px">
+      ${[{icon:"🧾",label:"Transactions",value:allTxns.length,c:"var(--teal)"},{icon:"💰",label:"Total Collected",value:INR(allTxns.reduce((a,t)=>a+t.amount,0)),c:"var(--green)"},{icon:"📲",label:"Via UPI",value:allTxns.filter(t=>t.method==="UPI").length,c:"#7c3aed"},{icon:"💵",label:"Via Cash",value:allTxns.filter(t=>t.method==="Cash").length,c:"#16a34a"}].map(k=>`
+        <div class="card" style="padding:14px 16px;border-left:3px solid ${k.c}">
+          <div style="font-size:20px;margin-bottom:5px">${k.icon}</div>
+          <div style="font-family:var(--fd);font-weight:800;font-size:20px;color:${k.c}">${k.value}</div>
+          <div style="font-size:10px;color:var(--slate);margin-top:2px">${k.label}</div>
+        </div>`).join("")}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+      <input class="ma-input" value="${STATE.phSearch}" oninput="STATE.phSearch=this.value;renderContent()" placeholder="🔍 Search…" style="max-width:200px;min-width:120px"/>
+      <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;background:#fff" onchange="STATE.phMon=this.value;renderContent()">${monOpts}</select>
+      <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;background:#fff" onchange="STATE.phMeth=this.value;renderContent()">${methOpts}</select>
+      <span style="font-size:12px;color:var(--slate);font-weight:600;margin-left:auto">${filtTxns.length} txns</span>
+    </div>
+    <div style="display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px">${methodPills}</div>
+    <div class="gcards">${txnCards||'<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--slate)"><div style="font-size:40px;margin-bottom:10px">🔍</div><div style="font-family:var(--fd);font-weight:700;font-size:16px">No transactions found</div></div>'}</div>`;
+}
+
+function renderEmployees(){
+  const {employees,eFlt} = STATE;
+  const {totSal,paidSal} = getStats();
+  const deptOpts = ["All","Administration","Science","Arts","Primary","Sports","Support"].map(d=>`<option ${eFlt===d?"selected":""}>${d}</option>`).join("");
+  const filtE = employees.filter(e=>eFlt==="All"||e.dept===eFlt);
+
+  const mobileCards = filtE.map(e=>`
+    <div class="card" style="padding:13px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">
+        <div><div style="font-weight:700;font-size:13px">${e.name}</div><div style="font-size:11px;color:var(--slate)">${e.role} · ${e.dept}</div></div>
+        ${statusTag(e.status)}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:10px;color:var(--slate)">Gross</div><div style="font-weight:700;font-size:13px">${INR(e.salary)}</div></div>
+        <div><div style="font-size:10px;color:var(--slate)">Net</div><div style="font-weight:700;font-size:13px;color:var(--teal)">${INR(Math.round(e.salary*.88))}</div></div>
+        ${e.status!=="paid"?`<button onclick="showPaySalary('${e.id}')" style="padding:6px 11px;background:var(--navy);color:#fff;border-radius:8px;font-size:12px;font-weight:700">💸 Pay</button>`:`<span style="font-size:12px;color:var(--green);font-weight:600">✓ Done</span>`}
+      </div>
+    </div>`).join("");
+
+  const desktopRows = filtE.map((e,i)=>`
+    <tr style="border-bottom:1px solid var(--border);background:${i%2?"#fafcff":"#fff"}">
+      <td style="font-size:10px;color:var(--slate);font-family:monospace">${e.id}</td>
+      <td><div style="font-weight:700;font-size:13px">${e.name}</div><div style="font-size:10px;color:var(--slate)">${e.email}</div></td>
+      <td style="font-size:12px;color:var(--text2);white-space:nowrap">${e.role}</td>
+      <td><span style="background:#f3e8ff;color:#7c3aed;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${e.dept}</span></td>
+      <td style="font-size:12px;color:#3b82f6">${e.phone}</td>
+      <td style="font-weight:600">${INR(e.salary)}</td>
+      <td style="font-weight:700;color:var(--teal)">${INR(Math.round(e.salary*.88))}</td>
+      <td>${statusTag(e.status)}</td>
+      <td>${e.status!=="paid"?`<button onclick="showPaySalary('${e.id}')" style="padding:5px 9px;background:var(--navy);color:#fff;border-radius:7px;font-size:11px;font-weight:700">💸 Pay</button>`:`<span style="font-size:12px;color:var(--green);font-weight:600">✓</span>`}</td>
+    </tr>`).join("");
+
+  return `
+    <div class="kpi-grid" style="margin-bottom:12px">
+      ${[{icon:"👤",label:"Total Staff",value:employees.length,sub:"Active",c:"var(--teal)"},{icon:"💸",label:"Total Salary",value:INR(totSal),sub:"Monthly",c:"var(--gold)"},{icon:"✅",label:"Salary Paid",value:INR(paidSal),sub:`${employees.filter(e=>e.status==="paid").length} done`,c:"var(--green)"},{icon:"⏳",label:"Pending",value:INR(totSal-paidSal),sub:`${employees.filter(e=>e.status!=="paid").length} left`,c:"var(--red)"}].map(k=>`
+        <div class="card" style="padding:16px 18px;border-top:3px solid ${k.c};position:relative;overflow:hidden">
+          <div style="position:absolute;right:12px;top:12px;font-size:24px;opacity:.1">${k.icon}</div>
+          <div style="font-size:24px;margin-bottom:6px">${k.icon}</div>
+          <div class="kv" style="color:${k.c}">${k.value}</div>
+          <div class="kl">${k.label}</div>
+          <div class="ks">${k.sub}</div>
+        </div>`).join("")}
+    </div>
+    <div style="margin-bottom:10px">
+      <select style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;background:#fff" onchange="STATE.eFlt=this.value;renderContent()">${deptOpts}</select>
+    </div>
+    <div class="emp-list">${mobileCards}</div>
+    <div class="card hide-mob tbl-wrap"><table>
+      <thead><tr style="background:var(--navy)">${["ID","Employee","Role","Dept","Phone","Gross","Net","Status","Action"].map(h=>`<th style="color:rgba(255,255,255,.6);letter-spacing:.6px">${h}</th>`).join("")}</tr></thead>
+      <tbody>${desktopRows}</tbody>
+    </table></div>`;
+}
+
+function renderReports(){
+  const {students,employees} = STATE;
+  const {mRev,netP,totSal,paidSal} = getStats();
+
+  const barCols = MS.map((m,i)=>{
+    const rev=students.filter(s=>s.ph[i]==="paid").reduce((a,s)=>a+s.totalFee,0);
+    const pct=Math.max(4,Math.round(rev/100000*100));
+    const col=i===CM?"var(--gold)":i<CM?"var(--teal)":"#e2e8f0";
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative">
+      <div title="${INR(rev)}" style="width:100%;background:${col};border-radius:3px 3px 0 0;height:${pct}%;transition:height .5s;box-shadow:${i===CM?"0 0 8px rgba(245,166,35,.4)":"none"}"></div>
+      <div style="font-size:8px;color:${i===CM?"var(--gold)":"var(--slate)"};font-weight:${i===CM?700:400};position:absolute;bottom:-16px">${m}</div>
+    </div>`;
+  }).join("");
+
+  const defaulters = [...students].map(s=>({...s,oc:s.ph.filter(p=>p==="overdue").length})).sort((a,b)=>b.oc-a.oc).slice(0,6).map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="showStudentDetail('${s.id}')">
+      <div><div style="font-weight:600;font-size:13px">${s.name}</div><div style="font-size:11px;color:var(--slate)">${s.cls} · ${s.phone}</div></div>
+      <div style="text-align:right"><div style="font-weight:700;color:var(--red);font-size:13px">${s.oc} months</div><div style="font-size:11px;color:var(--slate)">${INR(s.oc*s.totalFee)}</div></div>
+    </div>`).join("");
+
+  const deptRows = ["Administration","Science","Arts","Primary","Sports","Support"].map(dept=>{
+    const de=employees.filter(e=>e.dept===dept),ds=de.reduce((a,e)=>a+e.salary,0),pct=totSal?Math.round(ds/totSal*100):0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:12px;font-weight:600;color:var(--text2)">${dept} <span style="font-size:10px;color:var(--slate)">(${de.length})</span></span>
+        <span style="font-size:12px;font-weight:700">${INR(ds)}</span>
+      </div>
+      <div style="background:#f1f5f9;border-radius:5px;height:5px;overflow:hidden"><div style="width:${pct}%;height:100%;border-radius:5px;background:var(--gold);transition:width .5s"></div></div>
+    </div>`;
+  }).join("");
+
+  return `
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">📊 Monthly Revenue 2025–26</div>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:120px;padding-bottom:20px;position:relative">${barCols}</div>
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">💼 March 2026 P&L</div>
+        ${[{l:"Fee Revenue",a:mRev,t:"inc"},{l:"Total Salary",a:-totSal,t:"exp"},{l:"Net Surplus",a:netP,t:"net"}].map(r=>`
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);align-items:center">
+            <span style="font-size:13px;color:${r.t==="net"?"var(--text)":"var(--text2)"};font-weight:${r.t==="net"?700:400}">${r.l}</span>
+            <span style="font-weight:${r.t==="net"?800:600};font-size:${r.t==="net"?16:14}px;color:${r.t==="net"?(r.a>=0?"var(--green)":"var(--red)"):r.t==="inc"?"var(--teal)":"var(--red)"}">${r.a>=0?"+":""}${INR(Math.abs(r.a))}</span>
+          </div>`).join("")}
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">🚨 Chronic Defaulters</div>
+        ${defaulters}
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">🏢 Dept Salary Breakdown</div>
+        ${deptRows}
+      </div>
+    </div>`;
+}
+
+function renderReminders(){
+  const {students} = STATE;
+  const overS = students.filter(s=>s.ph[CM]==="overdue"||s.ph[CM]==="pending");
+
+  const remCards = overS.slice(0,12).map(s=>`
+    <div style="border:1.5px solid var(--border);border-radius:11px;padding:13px;transition:box-shadow .15s" onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow='none'">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><div style="font-weight:700;font-size:13px">${s.name}</div>${statusTag(s.ph[CM])}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:2px">${s.cls}-${s.section} · Roll ${s.roll}</div>
+      <div style="font-size:12px;color:var(--slate);margin-bottom:2px">👤 ${s.parent}</div>
+      <div style="font-size:12px;color:#3b82f6;margin-bottom:9px">📞 +91 ${s.phone}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:800;font-size:14px;color:var(--red)">${INR(s.totalFee)}</span>
+        <button onclick="showWAModal('${s.id}')" style="padding:6px 11px;background:#25D366;color:#fff;border-radius:8px;font-size:12px;font-weight:700">📱 Send</button>
+      </div>
+    </div>`).join("");
+
+  return `
+    <div style="background:linear-gradient(135deg,#075e54,#128c7e);border-radius:13px;padding:18px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div style="font-size:30px">📱</div>
+      <div style="flex:1;min-width:160px">
+        <div style="font-family:var(--fd);font-weight:800;font-size:15px;color:#fff;margin-bottom:3px">WhatsApp Business API</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.75)">Connect AiSensy, WATI, or Meta API to auto-send fee reminders.</div>
+      </div>
+      <button style="padding:9px 16px;background:#25D366;color:#fff;border-radius:9px;font-weight:700;font-size:13px;flex-shrink:0">🔗 Connect</button>
+    </div>
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:11px">📤 Bulk Actions</div>
+        ${[{l:"Overdue Students",cnt:students.filter(s=>s.ph[CM]==="overdue").length,c:"var(--red)"},{l:"Pending Students",cnt:students.filter(s=>s.ph[CM]==="pending").length,c:"var(--amber)"},{l:"All Overdue+Pending",cnt:overS.length,c:"#7c3aed"}].map(r=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)">
+            <div><div style="font-weight:600;font-size:13px">${r.l}</div><div style="font-size:11px;color:${r.c};font-weight:600">${r.cnt} parents</div></div>
+            <button onclick="showBulkWA()" style="padding:6px 11px;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;border-radius:8px;font-size:12px;font-weight:700">📤</button>
+          </div>`).join("")}
+      </div>
+      <div class="card" style="padding:18px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:11px">⏰ Auto-Schedule</div>
+        ${[["1st","Fee Due Reminder","active"],["7th","Follow-up","active"],["15th","Urgent Notice","active"],["20th","Final Warning","inactive"],["25th","Late Fine","inactive"]].map(([d,l,st])=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;gap:9px;align-items:center">
+              <div style="width:32px;height:32px;background:var(--sl);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--slate)">${d}</div>
+              <span style="font-size:12px;font-weight:500">${l}</span>
+            </div>
+            <span class="tag" style="background:${st==="active"?"#dcfce7":"var(--sl)"};color:${st==="active"?"#166534":"var(--slate)"}">${st.toUpperCase()}</span>
+          </div>`).join("")}
+      </div>
+    </div>
+    <div class="card" style="padding:18px">
+      <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">📋 Individual Reminders — March (${overS.length})</div>
+      <div class="grem">${remCards}</div>
+    </div>`;
+}
+
+function renderSettings(){
+  return `
+    <div class="g2">
+      <div class="card" style="padding:20px">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:12px">🏫 School Profile</div>
+        ${[["School Name","The Matrix Academy"],["Tagline","Empowering Minds, Shaping Futures"],["Address","Muzaffarpur, Bihar"],["Phone","0621-2200123"],["Email","admin@matrixacademy.in"],["Established","2008"]].map(([k,v])=>`
+          <div style="margin-bottom:10px"><div style="font-size:10px;font-weight:600;color:var(--slate);margin-bottom:4px">${k.toUpperCase()}</div><input value="${v}" style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;width:100%;background:#fff;color:var(--text)"/></div>`).join("")}
+        <button style="padding:9px 16px;background:var(--navy);color:#fff;border-radius:9px;font-size:13px;font-weight:700;margin-top:4px" onclick="showToast('Settings saved!')">💾 Save Changes</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="padding:18px">
+          <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:11px">📱 WhatsApp API</div>
+          ${[["Provider","AiSensy / WATI / Meta"],["API Key","••••••••••••••••"],["Sender No.","+91 XXXXXXXXXX"]].map(([k,v])=>`
+            <div style="margin-bottom:10px"><div style="font-size:10px;font-weight:600;color:var(--slate);margin-bottom:4px">${k.toUpperCase()}</div><input value="${v}" style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;width:100%;background:#fff;color:var(--text)"/></div>`).join("")}
+          <button style="padding:8px 14px;background:#25D366;color:#fff;border-radius:9px;font-size:13px;font-weight:700" onclick="showToast('WhatsApp API connected!','whatsapp')">🔗 Connect</button>
+        </div>
+        <div class="card" style="padding:18px">
+          <div style="font-family:var(--fd);font-weight:700;font-size:13px;margin-bottom:11px">🔐 Admin Account</div>
+          ${[["Username","admin@matrixacademy.in"],["Password","••••••••"]].map(([k,v])=>`
+            <div style="margin-bottom:10px"><div style="font-size:10px;font-weight:600;color:var(--slate);margin-bottom:4px">${k.toUpperCase()}</div><input value="${v}" type="${k==="Password"?"password":"text"}" style="border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-size:13px;width:100%;background:#fff;color:var(--text)"/></div>`).join("")}
+          <button style="padding:8px 14px;background:var(--navy);color:#fff;border-radius:9px;font-size:13px;font-weight:700" onclick="showToast('Account updated!')">🔐 Update</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// MAIN RENDER
+// ═══════════════════════════════════════════════════════════
+function renderContent(){
+  const c = document.getElementById("content");
+  const renders = {
+    dashboard: renderDashboard,
+    students:  renderStudents,
+    payments:  renderPayments,
+    history:   renderHistory,
+    employees: renderEmployees,
+    reports:   renderReports,
+    reminders: renderReminders,
+    settings:  renderSettings,
+  };
+  c.innerHTML = (renders[STATE.tab]||renderDashboard)();
+  c.className = "content slide-in";
+  // force reflow for animation
+  void c.offsetWidth;
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", ()=>{
+  document.getElementById("sidebar-nav").innerHTML = navHTML("dashboard");
+  document.getElementById("bottom-nav").innerHTML  = bottomNavHTML("dashboard");
+  renderContent();
+});
+</script>
+</body>
+</html>
